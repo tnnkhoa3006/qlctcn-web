@@ -14,9 +14,14 @@ export interface SessionPayload {
 }
 
 function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.AUTH_SECRET || "qlctcn-dev-fallback-secret-do-not-use-prod";
-  return new TextEncoder().encode(secret);
+  const secret = process.env.AUTH_SECRET;
+  if (!secret && process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be set in production.");
+  }
+
+  return new TextEncoder().encode(
+    secret || "qlctcn-local-development-secret-only"
+  );
 }
 
 export async function hashPassword(plain: string): Promise<string> {
